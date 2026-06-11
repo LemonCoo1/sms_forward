@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sms_forward/pages/home_page.dart';
+import 'package:sms_forward/pages/history_page.dart';
+import 'package:sms_forward/pages/test_page.dart';
 
 class SmsForwardApp extends StatelessWidget {
   const SmsForwardApp({super.key});
@@ -33,9 +36,9 @@ class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
 
   static const _pages = <Widget>[
-    Center(child: Text('首页')),
-    Center(child: Text('历史')),
-    Center(child: Text('测试')),
+    HomePage(),
+    HistoryPage(),
+    TestPage(),
   ];
 
   @override
