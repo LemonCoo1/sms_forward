@@ -1,26 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:sms_forward/app.dart';
+import 'package:sms_forward/providers/settings_provider.dart';
+import 'package:sms_forward/services/storage_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
-  runApp(const SmsForwardApp());
-}
 
-class SmsForwardApp extends StatelessWidget {
-  const SmsForwardApp({super.key});
+  final storageService = StorageService();
+  await storageService.init();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '短信转发',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.blue,
-        useMaterial3: true,
-      ),
-      home: const Scaffold(
-        body: Center(child: Text('短信转发')),
-      ),
-    );
-  }
+  runApp(
+    ProviderScope(
+      overrides: [
+        storageServiceProvider.overrideWithValue(storageService),
+      ],
+      child: const SmsForwardApp(),
+    ),
+  );
 }
