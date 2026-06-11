@@ -1,10 +1,38 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sms_forward/pages/home_page.dart';
 import 'package:sms_forward/pages/history_page.dart';
 import 'package:sms_forward/pages/test_page.dart';
+import 'package:sms_forward/providers/sms_processor_provider.dart';
 
-class SmsForwardApp extends StatelessWidget {
+class SmsForwardApp extends ConsumerStatefulWidget {
   const SmsForwardApp({super.key});
+
+  @override
+  ConsumerState<SmsForwardApp> createState() => _SmsForwardAppState();
+}
+
+class _SmsForwardAppState extends ConsumerState<SmsForwardApp> {
+  static const _channel = MethodChannel('com.example.sms_forward/url');
+
+  @override
+  void initState() {
+    super.initState();
+    _channel.setMethodCallHandler(_handleMethodCall);
+  }
+
+  Future<void> _handleMethodCall(MethodCall call) async {
+    if (call.method == 'onUrlReceived') {
+      final args = Map<String, String>.from(call.arguments);
+      final sender = args['sender'] ?? '';
+      final body = args['body'] ?? '';
+      if (body.isNotEmpty) {
+        await processSms(ref: ref, sender: sender, body: body);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

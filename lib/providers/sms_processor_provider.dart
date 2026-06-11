@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sms_forward/models/push_record.dart';
 import 'package:sms_forward/providers/keyword_provider.dart';
 import 'package:sms_forward/providers/push_record_provider.dart';
 import 'package:sms_forward/providers/settings_provider.dart';
 import 'package:sms_forward/services/bark_push_service.dart';
+import 'package:sms_forward/services/sms_bridge_service.dart';
 import 'package:sms_forward/services/sms_match_service.dart';
 
 final smsMatchServiceProvider = Provider<SmsMatchService>((ref) {
@@ -52,4 +54,25 @@ Future<String?> processSms({
   );
 
   return matched.name;
+}
+
+final smsBridgeServiceProvider = Provider<SmsBridgeService>((ref) {
+  return SmsBridgeService();
+});
+
+StreamSubscription<Map<String, String>> startSmsListening({
+  required WidgetRef ref,
+  required void Function(String keywordName)? onMatched,
+}) {
+  final bridge = ref.read(smsBridgeServiceProvider);
+  return bridge.smsStream.listen((sms) async {
+    final sender = sms['sender'] ?? '';
+    final body = sms['body'] ?? '';
+    if (body.isEmpty) return;
+
+    final result = await processSms(ref: ref, sender: sender, body: body);
+    if (result != null) {
+      onMatched?.call(result);
+    }
+  });
 }
