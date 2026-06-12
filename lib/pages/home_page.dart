@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   void _startListening() {
+    if (!Platform.isAndroid) return;
     _smsSubscription?.cancel();
     _smsSubscription = startSmsListening(
       ref: ref,
@@ -52,6 +54,20 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _stopListening() {
     _smsSubscription?.cancel();
     _smsSubscription = null;
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+      ),
+    );
   }
 
   @override
@@ -88,19 +104,23 @@ class _HomePageState extends ConsumerState<HomePage> {
               }
               if (value) {
                 final messenger = ScaffoldMessenger.of(context);
-                final hasPermission = await _checkSmsPermission();
-                if (!mounted) return;
-                if (!hasPermission) {
-                  messenger.showSnackBar(
-                    const SnackBar(content: Text('请授予短信读取权限')),
-                  );
-                  return;
+                if (Platform.isAndroid) {
+                  final hasPermission = await _checkSmsPermission();
+                  if (!mounted) return;
+                  if (!hasPermission) {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('请授予短信读取权限')),
+                    );
+                    return;
+                  }
                 }
               }
               ref.read(settingsProvider.notifier).toggleMonitoring(value);
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
+          _buildSectionHeader(context, '推送配置'),
+          const SizedBox(height: 8),
           BarkConfigCard(
             barkHost: settings.barkHost,
             barkKey: settings.barkKey,
@@ -111,22 +131,84 @@ class _HomePageState extends ConsumerState<HomePage> {
               ref.read(settingsProvider.notifier).updateBarkKey(value);
             },
           ),
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.list),
-              title: const Text('关键字管理'),
-              subtitle: Text('当前 $enabledCount 个已启用'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const KeywordListPage()),
-                );
-              },
-            ),
+          const SizedBox(height: 20),
+          _buildSectionHeader(context, '快捷操作'),
+          const SizedBox(height: 8),
+          _QuickActionCard(
+            icon: Icons.key_rounded,
+            title: '关键字管理',
+            subtitle: '当前 $enabledCount 个已启用',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const KeywordListPage()),
+              );
+            },
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _QuickActionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: colorScheme.onPrimaryContainer, size: 22),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
+            ],
+          ),
+        ),
       ),
     );
   }

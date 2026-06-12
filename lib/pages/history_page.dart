@@ -22,13 +22,9 @@ class HistoryPage extends ConsumerWidget {
         ],
       ),
       body: records.isEmpty
-          ? const Center(
-              child: Text(
-                '暂无推送记录',
-                style: TextStyle(color: Colors.grey),
-              ),
-            )
+          ? _EmptyHistory()
           : ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               itemCount: records.length,
               itemBuilder: (context, index) {
                 return PushRecordTile(record: records[index]);
@@ -48,14 +44,61 @@ class HistoryPage extends ConsumerWidget {
             onPressed: () => Navigator.pop(context),
             child: const Text('取消'),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               ref.read(pushRecordProvider.notifier).clearAll();
               Navigator.pop(context);
             },
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: const Text('清空'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EmptyHistory extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.history_rounded,
+                size: 48,
+                color: colorScheme.primary.withValues(alpha: 0.6),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              '暂无推送记录',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '短信匹配关键字后将自动推送',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }

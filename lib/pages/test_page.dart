@@ -14,7 +14,7 @@ class TestPage extends ConsumerStatefulWidget {
 class _TestPageState extends ConsumerState<TestPage> {
   final _bodyController = TextEditingController();
   final _senderController = TextEditingController(text: '12123');
-  String? _testResult;
+  _TestResult? _testResult;
   bool _isLoading = false;
 
   @override
@@ -31,68 +31,150 @@ class _TestPageState extends ConsumerState<TestPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          TextFormField(
-            controller: _senderController,
-            decoration: const InputDecoration(
-              labelText: '模拟发件人',
-              hintText: '12123',
-              border: OutlineInputBorder(),
+          _buildSectionHeader(context, '模拟短信'),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _senderController,
+                    decoration: const InputDecoration(
+                      labelText: '发件人',
+                      hintText: '12123',
+                      prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _bodyController,
+                    maxLines: 4,
+                    decoration: const InputDecoration(
+                      labelText: '短信内容',
+                      hintText: '输入一条短信内容进行测试',
+                      alignLabelWithHint: true,
+                      prefixIcon: Padding(
+                        padding: EdgeInsets.only(bottom: 56),
+                        child: Icon(Icons.message_outlined, size: 20),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _bodyController,
-            maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: '模拟短信内容',
-              hintText: '输入一条短信内容进行测试',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: OutlinedButton.icon(
                   onPressed: _isLoading ? null : _testMatch,
-                  child: const Text('测试匹配'),
+                  icon: const Icon(Icons.search_rounded, size: 20),
+                  label: const Text('测试匹配'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                child: FilledButton.icon(
                   onPressed: _isLoading ? null : _testPush,
-                  child: _isLoading
+                  icon: _isLoading
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 18,
+                          height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('测试推送'),
+                      : const Icon(Icons.send_rounded, size: 20),
+                  label: Text(_isLoading ? '发送中...' : '测试推送'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
           if (_testResult != null) ...[
-            const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '测试结果',
-                      style: Theme.of(context).textTheme.titleMedium,
+            const SizedBox(height: 20),
+            _buildResultCard(context),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+      ),
+    );
+  }
+
+  Widget _buildResultCard(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final result = _testResult!;
+
+    final (backgroundColor, borderColor, icon, iconColor) = switch (result.type) {
+      _ResultType.success => (
+          colorScheme.primaryContainer.withValues(alpha: 0.3),
+          colorScheme.primary.withValues(alpha: 0.3),
+          Icons.check_circle_rounded,
+          colorScheme.primary,
+        ),
+      _ResultType.error => (
+          colorScheme.errorContainer.withValues(alpha: 0.3),
+          colorScheme.error.withValues(alpha: 0.3),
+          Icons.error_rounded,
+          colorScheme.error,
+        ),
+      _ResultType.info => (
+          colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          colorScheme.outlineVariant,
+          Icons.info_rounded,
+          colorScheme.onSurfaceVariant,
+        ),
+    };
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: iconColor, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                result.message,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurface,
+                      height: 1.5,
                     ),
-                    const SizedBox(height: 8),
-                    Text(_testResult!),
-                  ],
-                ),
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -100,7 +182,7 @@ class _TestPageState extends ConsumerState<TestPage> {
   void _testMatch() {
     final body = _bodyController.text.trim();
     if (body.isEmpty) {
-      setState(() => _testResult = '请输入短信内容');
+      setState(() => _testResult = const _TestResult(_ResultType.error, '请输入短信内容'));
       return;
     }
 
@@ -110,9 +192,12 @@ class _TestPageState extends ConsumerState<TestPage> {
 
     setState(() {
       if (matched != null) {
-        _testResult = '✓ 命中关键字: ${matched.name}\n匹配文本: ${matched.pattern}';
+        _testResult = _TestResult(
+          _ResultType.success,
+          '命中关键字: ${matched.name}\n匹配文本: ${matched.pattern}',
+        );
       } else {
-        _testResult = '✗ 未命中任何关键字';
+        _testResult = const _TestResult(_ResultType.info, '未命中任何关键字');
       }
     });
   }
@@ -120,13 +205,13 @@ class _TestPageState extends ConsumerState<TestPage> {
   Future<void> _testPush() async {
     final body = _bodyController.text.trim();
     if (body.isEmpty) {
-      setState(() => _testResult = '请输入短信内容');
+      setState(() => _testResult = const _TestResult(_ResultType.error, '请输入短信内容'));
       return;
     }
 
     final settings = ref.read(settingsProvider);
     if (!settings.isConfigured) {
-      setState(() => _testResult = '✗ 请先配置 Bark 推送地址');
+      setState(() => _testResult = const _TestResult(_ResultType.error, '请先配置 Bark 推送地址'));
       return;
     }
 
@@ -145,10 +230,22 @@ class _TestPageState extends ConsumerState<TestPage> {
     setState(() {
       _isLoading = false;
       if (result != null) {
-        _testResult = '✓ 命中关键字: $result\n已发送 Bark 推送\n请检查是否收到通知';
+        _testResult = _TestResult(
+          _ResultType.success,
+          '命中关键字: $result\n已发送 Bark 推送\n请检查是否收到通知',
+        );
       } else {
-        _testResult = '✗ 未命中任何关键字，未推送';
+        _testResult = const _TestResult(_ResultType.info, '未命中任何关键字，未推送');
       }
     });
   }
+}
+
+enum _ResultType { success, error, info }
+
+class _TestResult {
+  final _ResultType type;
+  final String message;
+
+  const _TestResult(this.type, this.message);
 }
