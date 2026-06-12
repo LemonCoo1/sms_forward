@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
 import 'package:sms_forward/models/push_record.dart';
 
 class PushRecordTile extends StatelessWidget {
@@ -8,11 +9,12 @@ class PushRecordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Card(
+      child: FCard.raw(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -22,43 +24,29 @@ class PushRecordTile extends StatelessWidget {
                 children: [
                   _StatusBadge(status: record.status),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      record.keyword,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSecondaryContainer,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
+                  FBadge(
+                    style: FBadgeStyle.secondary(),
+                    child: Text(record.keyword),
                   ),
                   const Spacer(),
                   Text(
                     _formatTime(record.pushedAt),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                    style: typography.sm.copyWith(
+                      color: colors.mutedForeground,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Icon(
-                    Icons.person_outline_rounded,
-                    size: 14,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  Icon(FIcons.user, size: 14, color: colors.mutedForeground),
                   const SizedBox(width: 4),
                   Text(
                     record.sender,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                    style: typography.sm.copyWith(
+                      color: colors.mutedForeground,
+                    ),
                   ),
                 ],
               ),
@@ -67,7 +55,10 @@ class PushRecordTile extends StatelessWidget {
                 record.body,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: typography.sm.copyWith(
+                  color: colors.foreground,
+                  height: 1.5,
+                ),
               ),
             ],
           ),
@@ -89,44 +80,32 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final (icon, color, label) = switch (status) {
+    final (icon, style, label) = switch (status) {
       PushStatus.success => (
-          Icons.check_circle_rounded,
-          colorScheme.primary,
+          FIcons.check,
+          FBadgeStyle.primary(),
           '成功',
         ),
       PushStatus.failed => (
-          Icons.error_rounded,
-          colorScheme.error,
+          FIcons.circleX,
+          FBadgeStyle.destructive(),
           '失败',
         ),
       PushStatus.retrying => (
-          Icons.sync_rounded,
-          colorScheme.tertiary,
+          FIcons.radioTower,
+          FBadgeStyle.secondary(),
           '重试中',
         ),
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return FBadge(
+      style: style,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color),
+          Icon(icon, size: 12),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
+          Text(label),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:sms_forward/providers/keyword_provider.dart';
 import 'package:sms_forward/providers/settings_provider.dart';
 import 'package:sms_forward/providers/sms_processor_provider.dart';
@@ -26,127 +27,106 @@ class _TestPageState extends ConsumerState<TestPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('推送测试')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildSectionHeader(context, '模拟短信'),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _senderController,
-                    decoration: const InputDecoration(
-                      labelText: '发件人',
-                      hintText: '12123',
-                      prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _bodyController,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: '短信内容',
-                      hintText: '输入一条短信内容进行测试',
-                      alignLabelWithHint: true,
-                      prefixIcon: Padding(
-                        padding: EdgeInsets.only(bottom: 56),
-                        child: Icon(Icons.message_outlined, size: 20),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _isLoading ? null : _testMatch,
-                  icon: const Icon(Icons.search_rounded, size: 20),
-                  label: const Text('测试匹配'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _isLoading ? null : _testPush,
-                  icon: _isLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.send_rounded, size: 20),
-                  label: Text(_isLoading ? '发送中...' : '测试推送'),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (_testResult != null) ...[
-            const SizedBox(height: 20),
-            _buildResultCard(context),
-          ],
-        ],
-      ),
-    );
-  }
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            '模拟短信',
+            style: typography.sm.copyWith(
+              color: colors.mutedForeground,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.5,
             ),
-      ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        FCard.raw(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                FTextField(
+                  label: const Text('发件人'),
+                  hint: '12123',
+                  control: FTextFieldControl.managed(
+                    controller: _senderController,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FTextField.multiline(
+                  label: const Text('短信内容'),
+                  hint: '输入一条短信内容进行测试',
+                  control: FTextFieldControl.managed(
+                    controller: _bodyController,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(
+              child: FButton(
+                onPress: _isLoading ? null : _testMatch,
+                style: FButtonStyle.outline(),
+                prefix: Icon(FIcons.search),
+                child: const Text('测试匹配'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FButton(
+                onPress: _isLoading ? null : _testPush,
+                prefix: _isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(FIcons.send),
+                child: Text(_isLoading ? '发送中...' : '测试推送'),
+              ),
+            ),
+          ],
+        ),
+        if (_testResult != null) ...[
+          const SizedBox(height: 20),
+          _buildResultCard(context),
+        ],
+      ],
     );
   }
 
   Widget _buildResultCard(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
     final result = _testResult!;
 
     final (backgroundColor, borderColor, icon, iconColor) = switch (result.type) {
       _ResultType.success => (
-          colorScheme.primaryContainer.withValues(alpha: 0.3),
-          colorScheme.primary.withValues(alpha: 0.3),
-          Icons.check_circle_rounded,
-          colorScheme.primary,
+          colors.primary.withValues(alpha: 0.08),
+          colors.primary.withValues(alpha: 0.3),
+          FIcons.check,
+          colors.primary,
         ),
       _ResultType.error => (
-          colorScheme.errorContainer.withValues(alpha: 0.3),
-          colorScheme.error.withValues(alpha: 0.3),
-          Icons.error_rounded,
-          colorScheme.error,
+          colors.destructive.withValues(alpha: 0.08),
+          colors.destructive.withValues(alpha: 0.3),
+          FIcons.circleX,
+          colors.destructive,
         ),
       _ResultType.info => (
-          colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-          colorScheme.outlineVariant,
-          Icons.info_rounded,
-          colorScheme.onSurfaceVariant,
+          colors.muted,
+          colors.border,
+          FIcons.info,
+          colors.mutedForeground,
         ),
     };
 
@@ -167,10 +147,10 @@ class _TestPageState extends ConsumerState<TestPage> {
             Expanded(
               child: Text(
                 result.message,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      height: 1.5,
-                    ),
+                style: typography.sm.copyWith(
+                  color: colors.foreground,
+                  height: 1.5,
+                ),
               ),
             ),
           ],

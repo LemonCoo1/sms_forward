@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:sms_forward/models/keyword.dart';
 import 'package:sms_forward/providers/keyword_provider.dart';
 
@@ -35,16 +36,20 @@ class _KeywordEditPageState extends ConsumerState<KeywordEditPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
-    return Scaffold(
-      appBar: AppBar(
+    return FScaffold(
+      header: FHeader.nested(
         title: Text(isEditing ? '编辑关键字' : '添加关键字'),
+        prefixes: [
+          FHeaderAction.back(onPress: () => Navigator.pop(context)),
+        ],
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
+          FCard.raw(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Form(
@@ -54,17 +59,17 @@ class _KeywordEditPageState extends ConsumerState<KeywordEditPage> {
                   children: [
                     Text(
                       '关键字信息',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: typography.lg.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.foreground,
+                      ),
                     ),
                     const SizedBox(height: 20),
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: const InputDecoration(
-                        labelText: '名称',
-                        hintText: '例如：违停通知',
-                        prefixIcon: Icon(Icons.label_outline_rounded, size: 20),
+                    FTextFormField(
+                      label: const Text('名称'),
+                      hint: '例如：违停通知',
+                      control: FTextFieldControl.managed(
+                        controller: _nameController,
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
@@ -74,12 +79,11 @@ class _KeywordEditPageState extends ConsumerState<KeywordEditPage> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _patternController,
-                      decoration: const InputDecoration(
-                        labelText: '匹配文本',
-                        hintText: '例如：违停',
-                        prefixIcon: Icon(Icons.text_fields_rounded, size: 20),
+                    FTextFormField(
+                      label: const Text('匹配文本'),
+                      hint: '例如：违停',
+                      control: FTextFieldControl.managed(
+                        controller: _patternController,
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
@@ -98,22 +102,14 @@ class _KeywordEditPageState extends ConsumerState<KeywordEditPage> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               '短信内容包含"匹配文本"时将触发推送',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              style: typography.sm.copyWith(color: colors.mutedForeground),
             ),
           ),
           const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _save,
-            icon: Icon(isEditing ? Icons.check_rounded : Icons.add_rounded),
-            label: Text(isEditing ? '保存' : '添加'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+          FButton(
+            onPress: _save,
+            prefix: Icon(isEditing ? FIcons.check : FIcons.plus),
+            child: Text(isEditing ? '保存' : '添加'),
           ),
         ],
       ),

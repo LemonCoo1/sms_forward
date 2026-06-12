@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:sms_forward/providers/push_record_provider.dart';
 import 'package:sms_forward/widgets/push_record_tile.dart';
 
@@ -10,48 +11,61 @@ class HistoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final records = ref.watch(pushRecordProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('推送历史'),
-        actions: [
-          if (records.isNotEmpty)
-            TextButton(
-              onPressed: () => _confirmClear(context, ref),
-              child: const Text('清空'),
-            ),
-        ],
-      ),
-      body: records.isEmpty
-          ? _EmptyHistory()
-          : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              itemCount: records.length,
-              itemBuilder: (context, index) {
-                return PushRecordTile(record: records[index]);
-              },
-            ),
-    );
+    return records.isEmpty
+        ? _EmptyHistory()
+        : Column(
+            children: [
+              if (records.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(
+                    children: [
+                      Text(
+                        '${records.length} 条记录',
+                        style: context.theme.typography.sm.copyWith(
+                          color: context.theme.colors.mutedForeground,
+                        ),
+                      ),
+                      const Spacer(),
+                      FButton(
+                        style: FButtonStyle.destructive(),
+                        onPress: () => _confirmClear(context, ref),
+                        child: const Text('清空'),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  itemCount: records.length,
+                  itemBuilder: (context, index) {
+                    return PushRecordTile(record: records[index]);
+                  },
+                ),
+              ),
+            ],
+          );
   }
 
   void _confirmClear(BuildContext context, WidgetRef ref) {
-    showDialog(
+    showFDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context, style, animation) => FDialog(
         title: const Text('清空历史'),
-        content: const Text('确定清空所有推送记录？'),
+        body: const Text('确定清空所有推送记录？'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
+          FButton(
+            style: FButtonStyle.ghost(),
+            onPress: () => Navigator.pop(context),
             child: const Text('取消'),
           ),
-          FilledButton(
-            onPressed: () {
+          FButton(
+            style: FButtonStyle.destructive(),
+            onPress: () {
               ref.read(pushRecordProvider.notifier).clearAll();
               Navigator.pop(context);
             },
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
             child: const Text('清空'),
           ),
         ],
@@ -63,7 +77,8 @@ class HistoryPage extends ConsumerWidget {
 class _EmptyHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
     return Center(
       child: Padding(
@@ -74,28 +89,24 @@ class _EmptyHistory extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                color: colors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.history_rounded,
+                FIcons.clock,
                 size: 48,
-                color: colorScheme.primary.withValues(alpha: 0.6),
+                color: colors.primary.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 24),
             Text(
               '暂无推送记录',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: typography.xl2.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
               '短信匹配关键字后将自动推送',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              style: typography.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
         ),

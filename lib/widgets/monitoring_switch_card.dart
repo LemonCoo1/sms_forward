@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
 
 class MonitoringSwitchCard extends StatelessWidget {
   final bool isMonitoring;
@@ -14,8 +15,8 @@ class MonitoringSwitchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final activeColor = colorScheme.primary;
+    final colors = context.theme.colors;
+    final activeColor = colors.primary;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
@@ -35,7 +36,7 @@ class MonitoringSwitchCard extends StatelessWidget {
         border: Border.all(
           color: isMonitoring
               ? activeColor.withValues(alpha: 0.3)
-              : colorScheme.outlineVariant,
+              : colors.border,
           width: isMonitoring ? 1.5 : 1,
         ),
       ),
@@ -43,35 +44,30 @@ class MonitoringSwitchCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         child: Column(
           children: [
-            _StatusIndicator(isMonitoring: isMonitoring),
+            _StatusIndicator(isMonitoring: isMonitoring, color: activeColor),
             const SizedBox(height: 16),
             Text(
               isMonitoring ? '监控中' : '已暂停',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: isMonitoring ? activeColor : colorScheme.onSurfaceVariant,
-                  ),
+              style: context.theme.typography.xl2.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isMonitoring ? activeColor : colors.mutedForeground,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               '已启用 $enabledKeywordCount 个关键字',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              style: context.theme.typography.sm.copyWith(
+                color: colors.mutedForeground,
+              ),
             ),
             const SizedBox(height: 20),
             SizedBox(
               width: 200,
-              child: FilledButton.tonalIcon(
-                onPressed: () => onToggle(!isMonitoring),
-                icon: Icon(isMonitoring ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                label: Text(isMonitoring ? '暂停监控' : '开始监控'),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+              child: FButton(
+                onPress: () => onToggle(!isMonitoring),
+                style: isMonitoring ? FButtonStyle.outline() : FButtonStyle.primary(),
+                prefix: Icon(isMonitoring ? FIcons.pause : FIcons.play),
+                child: Text(isMonitoring ? '暂停监控' : '开始监控'),
               ),
             ),
           ],
@@ -83,8 +79,9 @@ class MonitoringSwitchCard extends StatelessWidget {
 
 class _StatusIndicator extends StatefulWidget {
   final bool isMonitoring;
+  final Color color;
 
-  const _StatusIndicator({required this.isMonitoring});
+  const _StatusIndicator({required this.isMonitoring, required this.color});
 
   @override
   State<_StatusIndicator> createState() => _StatusIndicatorState();
@@ -124,8 +121,7 @@ class _StatusIndicatorState extends State<_StatusIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final activeColor = colorScheme.primary;
+    final colors = context.theme.colors;
 
     return SizedBox(
       width: 72,
@@ -137,7 +133,7 @@ class _StatusIndicatorState extends State<_StatusIndicator>
             painter: _PulsePainter(
               progress: _controller.value,
               isMonitoring: widget.isMonitoring,
-              color: activeColor,
+              color: widget.color,
             ),
             child: child,
           );
@@ -145,14 +141,16 @@ class _StatusIndicatorState extends State<_StatusIndicator>
         child: Container(
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: widget.isMonitoring ? activeColor : colorScheme.surfaceContainerHighest,
+            color: widget.isMonitoring ? widget.color : colors.muted,
             shape: BoxShape.circle,
           ),
           child: Icon(
             widget.isMonitoring
-                ? Icons.notifications_active_rounded
-                : Icons.notifications_off_rounded,
-            color: widget.isMonitoring ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+                ? FIcons.bellRing
+                : FIcons.bellOff,
+            color: widget.isMonitoring
+                ? colors.primaryForeground
+                : colors.mutedForeground,
             size: 22,
           ),
         ),

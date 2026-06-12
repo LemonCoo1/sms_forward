@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
 
 class BarkConfigCard extends StatelessWidget {
   final String barkHost;
@@ -18,9 +19,10 @@ class BarkConfigCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
-    return Card(
+    return FCard.raw(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -32,18 +34,16 @@ class BarkConfigCard extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: _isConfigured
-                        ? colorScheme.primaryContainer
-                        : colorScheme.surfaceContainerHighest,
+                        ? colors.primary.withValues(alpha: 0.1)
+                        : colors.muted,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    _isConfigured
-                        ? Icons.cell_tower_rounded
-                        : Icons.cell_tower_outlined,
+                    _isConfigured ? FIcons.radioTower : FIcons.radio,
                     size: 20,
                     color: _isConfigured
-                        ? colorScheme.onPrimaryContainer
-                        : colorScheme.onSurfaceVariant,
+                        ? colors.primary
+                        : colors.mutedForeground,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -53,18 +53,19 @@ class BarkConfigCard extends StatelessWidget {
                     children: [
                       Text(
                         'Bark 推送配置',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                        style: typography.lg.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.foreground,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         _isConfigured ? '已配置' : '未配置',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: _isConfigured
-                                  ? colorScheme.primary
-                                  : colorScheme.onSurfaceVariant,
-                            ),
+                        style: typography.sm.copyWith(
+                          color: _isConfigured
+                              ? colors.primary
+                              : colors.mutedForeground,
+                        ),
                       ),
                     ],
                   ),
@@ -73,31 +74,29 @@ class BarkConfigCard extends StatelessWidget {
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: _isConfigured ? colorScheme.primary : colorScheme.outlineVariant,
+                    color: _isConfigured ? colors.primary : colors.border,
                     shape: BoxShape.circle,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
-            TextFormField(
-              initialValue: barkHost,
-              decoration: const InputDecoration(
-                labelText: 'Bark 服务器地址',
-                hintText: 'https://api.day.app',
-                prefixIcon: Icon(Icons.dns_outlined, size: 20),
+            FTextField(
+              label: const Text('Bark 服务器地址'),
+              hint: 'https://api.day.app',
+              control: FTextFieldControl.managed(
+                initial: TextEditingValue(text: barkHost),
+                onChange: (value) => onHostChanged(value.text),
               ),
-              onChanged: onHostChanged,
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              initialValue: barkKey,
-              decoration: const InputDecoration(
-                labelText: '推送 Key',
-                hintText: '输入你的 Bark Key',
-                prefixIcon: Icon(Icons.vpn_key_outlined, size: 20),
+            FTextField(
+              label: const Text('推送 Key'),
+              hint: '输入你的 Bark Key',
+              control: FTextFieldControl.managed(
+                initial: TextEditingValue(text: barkKey),
+                onChange: (value) => onKeyChanged(value.text),
               ),
-              onChanged: onKeyChanged,
             ),
           ],
         ),
